@@ -8,15 +8,18 @@ import {
   Download, 
   Gamepad2, 
   LayoutGrid, 
+  Moon, 
   MoreHorizontal, 
   ScanLine, 
   Search, 
   ShoppingBag, 
   Sparkles, 
+  Sun, 
   Wallet, 
   Zap 
 } from "lucide-react";
 import { useState } from "react";
+import { useTheme } from "@/contexts/ThemeContext";
 
 // Animation variants
 const containerVariants = {
@@ -85,15 +88,16 @@ function ParallaxCard({ children, className }: { children: React.ReactNode, clas
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("home");
+  const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24 relative overflow-hidden font-sans selection:bg-primary/30">
+    <div className="min-h-screen bg-background text-foreground pb-24 relative overflow-hidden font-sans selection:bg-primary/30 transition-colors duration-500">
       {/* Ambient Background Effects */}
       <div className="fixed top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
         <motion.div 
           animate={{ 
             scale: [1, 1.2, 1],
-            opacity: [0.3, 0.5, 0.3],
+            opacity: theme === 'dark' ? [0.3, 0.5, 0.3] : [0.1, 0.2, 0.1],
           }}
           transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" } as any}
           className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-primary/20 rounded-full blur-[120px]" 
@@ -133,10 +137,25 @@ export default function Home() {
             </div>
           </div>
           <div className="flex gap-3">
-            <Button variant="ghost" size="icon" className="rounded-full bg-card/50 backdrop-blur-md border border-white/5 hover:bg-white/10 text-foreground">
-              <ScanLine className="w-5 h-5" />
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={toggleTheme}
+              className="rounded-full bg-card/50 backdrop-blur-md border border-border/50 hover:bg-accent/50 text-foreground transition-colors"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={theme}
+                  initial={{ y: -20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: 20, opacity: 0 }}
+                  transition={{ duration: 0.2 } as any}
+                >
+                  {theme === 'dark' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+                </motion.div>
+              </AnimatePresence>
             </Button>
-            <Button variant="ghost" size="icon" className="rounded-full bg-card/50 backdrop-blur-md border border-white/5 hover:bg-white/10 text-foreground relative">
+            <Button variant="ghost" size="icon" className="rounded-full bg-card/50 backdrop-blur-md border border-border/50 hover:bg-accent/50 text-foreground relative transition-colors">
               <div className="absolute top-2 right-2.5 w-2 h-2 bg-destructive rounded-full border-2 border-background" />
               <Sparkles className="w-5 h-5" />
             </Button>
@@ -146,15 +165,15 @@ export default function Home() {
         {/* Total Assets Card */}
         <motion.section variants={itemVariants} className="mb-8 relative group perspective-1000">
           <div className="absolute -inset-0.5 bg-gradient-to-r from-primary via-chart-3 to-primary rounded-3xl opacity-30 blur group-hover:opacity-50 transition duration-1000 group-hover:duration-200 animate-tilt"></div>
-          <ParallaxCard className="relative border-0 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl overflow-hidden rounded-3xl shadow-2xl">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-primary/20 to-transparent rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" />
+          <ParallaxCard className="relative border-0 bg-gradient-to-br from-primary/90 to-primary/60 dark:from-card/80 dark:to-card/40 backdrop-blur-xl overflow-hidden rounded-3xl shadow-2xl">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-white/20 to-transparent dark:from-primary/20 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" />
             
             <CardContent className="p-6 relative z-10">
               <div className="flex justify-between items-start mb-2">
-                <span className="text-sm text-muted-foreground font-medium tracking-wider uppercase">Total Assets</span>
+                <span className="text-sm text-primary-foreground/80 dark:text-muted-foreground font-medium tracking-wider uppercase">Total Assets</span>
                 <motion.div 
-                  whileHover={{ scale: 1.05, backgroundColor: "rgba(var(--chart-2), 0.2)" }}
-                  className="flex items-center gap-1 text-chart-2 bg-chart-2/10 px-2 py-1 rounded-full text-xs font-bold cursor-pointer"
+                  whileHover={{ scale: 1.05 }}
+                  className="flex items-center gap-1 text-primary-foreground bg-white/20 dark:text-chart-2 dark:bg-chart-2/10 px-2 py-1 rounded-full text-xs font-bold cursor-pointer backdrop-blur-sm"
                 >
                   <ArrowUpRight className="w-3 h-3" />
                   <span>+2.5%</span>
@@ -166,7 +185,7 @@ export default function Home() {
                   <span className="text-2xl align-top opacity-70 mr-1">¥</span>
                   128,450.00
                 </h1>
-                <p className="text-xs text-muted-foreground mt-1">≈ $17,840.28 USD</p>
+                <p className="text-xs text-primary-foreground/80 dark:text-muted-foreground mt-1">≈ $17,840.28 USD</p>
               </div>
 
               <div className="grid grid-cols-4 gap-2">
@@ -182,16 +201,16 @@ export default function Home() {
                     whileTap={{ scale: 0.95 }}
                     className="flex flex-col items-center gap-2 group/btn cursor-pointer"
                   >
-                    <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center group-hover/btn:bg-primary/20 group-hover/btn:border-primary/30 transition-all duration-300 shadow-lg shadow-black/20 relative overflow-hidden">
+                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 dark:bg-white/5 dark:border-white/10 flex items-center justify-center group-hover/btn:bg-white/20 dark:group-hover/btn:bg-primary/20 transition-all duration-300 shadow-lg shadow-black/10 relative overflow-hidden">
                       <motion.div 
                         className="absolute inset-0 bg-white/20"
                         initial={{ scale: 0, opacity: 0 }}
                         whileHover={{ scale: 1.5, opacity: 1 }}
                         transition={{ duration: 0.4 } as any}
                       />
-                      <action.icon className="w-5 h-5 text-white group-hover/btn:text-primary-foreground transition-colors relative z-10" />
+                      <action.icon className="w-5 h-5 text-white transition-colors relative z-10" />
                     </div>
-                    <span className="text-[10px] font-medium text-muted-foreground group-hover/btn:text-white transition-colors">{action.label}</span>
+                    <span className="text-[10px] font-medium text-primary-foreground/80 dark:text-muted-foreground group-hover/btn:text-white transition-colors">{action.label}</span>
                   </motion.div>
                 ))}
               </div>
@@ -221,7 +240,7 @@ export default function Home() {
                   whileTap={{ scale: 0.95 }}
                   className="flex flex-col items-center gap-2 group cursor-pointer"
                 >
-                  <div className={`w-14 h-14 rounded-2xl ${app.color}/10 border border-white/5 flex items-center justify-center transition-transform duration-300 relative overflow-hidden`}>
+                  <div className={`w-14 h-14 rounded-2xl ${app.color}/10 border border-border/50 flex items-center justify-center transition-transform duration-300 relative overflow-hidden bg-card/50 backdrop-blur-sm`}>
                     <div className={`absolute inset-0 ${app.color}/20 blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
                     <app.icon className={`w-6 h-6 ${app.color.replace('bg-', 'text-')} relative z-10`} />
                   </div>
@@ -290,12 +309,12 @@ export default function Home() {
             ].map((asset, i) => (
               <motion.div 
                 key={i} 
-                whileHover={{ scale: 1.02, backgroundColor: "rgba(255, 255, 255, 0.08)" }}
+                whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="flex items-center justify-between p-4 rounded-2xl bg-card/30 border border-white/5 transition-colors cursor-pointer group"
+                className="flex items-center justify-between p-4 rounded-2xl bg-card/40 border border-border/50 hover:bg-card/60 transition-colors cursor-pointer group backdrop-blur-sm"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-white/5 p-1.5 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-full bg-secondary/50 p-1.5 flex items-center justify-center">
                     <img src={asset.icon} alt={asset.symbol} className="w-full h-full object-contain" />
                   </div>
                   <div>
@@ -319,7 +338,7 @@ export default function Home() {
           initial={{ y: 100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.5, type: "spring", stiffness: 200, damping: 20 } as any}
-          className="bg-card/70 backdrop-blur-xl border border-white/10 rounded-full p-1.5 shadow-2xl shadow-black/50 flex justify-between items-center"
+          className="bg-card/80 backdrop-blur-xl border border-border/50 rounded-full p-1.5 shadow-2xl shadow-black/20 dark:shadow-black/50 flex justify-between items-center"
         >
           {[
             { id: "home", icon: LayoutGrid, label: "Home" },
