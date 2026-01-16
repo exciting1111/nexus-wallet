@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
@@ -9,10 +9,25 @@ import Market from "./pages/Market";
 import Swap from "./pages/Swap";
 import Discover from "./pages/Discover";
 import Profile from "./pages/Profile";
+import Onboarding from "./pages/Onboarding";
 import Layout from "@/components/Layout";
+import { useEffect } from "react";
 
 
 function Router() {
+  const [location, setLocation] = useLocation();
+
+  useEffect(() => {
+    const hasOnboarded = localStorage.getItem("nexus_onboarded");
+    if (!hasOnboarded && location !== "/onboarding") {
+      setLocation("/onboarding");
+    }
+  }, [location, setLocation]);
+
+  if (location === "/onboarding") {
+    return <Onboarding />;
+  }
+
   return (
     <Layout>
       <Switch>
@@ -21,6 +36,7 @@ function Router() {
         <Route path={"/swap"} component={Swap} />
         <Route path={"/discover"} component={Discover} />
         <Route path={"/profile"} component={Profile} />
+        <Route path={"/onboarding"} component={Onboarding} />
         <Route path={"/404"} component={NotFound} />
         {/* Final fallback route */}
         <Route component={NotFound} />
