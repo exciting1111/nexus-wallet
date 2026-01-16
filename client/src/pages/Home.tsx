@@ -47,43 +47,12 @@ const itemVariants = {
   }
 };
 
-// 3D Card Component
+// Removed ParallaxCard to prevent event interception issues
 function ParallaxCard({ children, className }: { children: React.ReactNode, className?: string }) {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  const mouseX = useSpring(x, { stiffness: 500, damping: 100 });
-  const mouseY = useSpring(y, { stiffness: 500, damping: 100 });
-
-  function onMouseMove(event: React.MouseEvent<HTMLDivElement>) {
-    const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
-    x.set(event.clientX - left - width / 2);
-    y.set(event.clientY - top - height / 2);
-  }
-
-  function onMouseLeave() {
-    x.set(0);
-    y.set(0);
-  }
-
-  const rotateX = useTransform(mouseY, [-200, 200], [5, -5]);
-  const rotateY = useTransform(mouseX, [-200, 200], [-5, 5]);
-
   return (
-    <motion.div
-      className={className}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
-      style={{
-        rotateX,
-        rotateY,
-        transformStyle: "preserve-3d",
-      }}
-      whileHover={{ scale: 1.02 }}
-      transition={{ type: "spring", stiffness: 400, damping: 30 } as any}
-    >
+    <div className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
