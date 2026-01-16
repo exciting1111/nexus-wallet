@@ -1,21 +1,33 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { useTheme } from "@/contexts/ThemeContext";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Search, Star, TrendingDown, TrendingUp } from "lucide-react";
 import { useState } from "react";
+import { Area, AreaChart, ResponsiveContainer, YAxis } from "recharts";
 import { Link } from "wouter";
 
-// Mock Data
+// Generate random sparkline data
+const generateSparklineData = (isUp: boolean) => {
+  const data = [];
+  let value = 50;
+  for (let i = 0; i < 20; i++) {
+    const change = (Math.random() - 0.5) * 10;
+    value += isUp ? change + 2 : change - 2; // Trend up or down
+    data.push({ value });
+  }
+  return data;
+};
+
+// Mock Data with Sparkline
 const marketData = [
-  { symbol: "BTC/USDT", price: "91,576.7", change: "-3.76%", isUp: false, favorite: true },
-  { symbol: "ETH/USDT", price: "3,038.2", change: "-1.76%", isUp: false, favorite: true },
-  { symbol: "SOL/USDT", price: "134.27", change: "+2.76%", isUp: true, favorite: true },
-  { symbol: "BNB/USDT", price: "338.2", change: "-4.71%", isUp: false, favorite: true },
-  { symbol: "XRP/USDT", price: "0.62", change: "+1.23%", isUp: true, favorite: false },
-  { symbol: "ADA/USDT", price: "0.45", change: "+0.89%", isUp: true, favorite: false },
-  { symbol: "DOGE/USDT", price: "0.12", change: "-2.15%", isUp: false, favorite: false },
+  { symbol: "BTC/USDT", price: "91,576.7", change: "-3.76%", isUp: false, favorite: true, data: generateSparklineData(false) },
+  { symbol: "ETH/USDT", price: "3,038.2", change: "-1.76%", isUp: false, favorite: true, data: generateSparklineData(false) },
+  { symbol: "SOL/USDT", price: "134.27", change: "+2.76%", isUp: true, favorite: true, data: generateSparklineData(true) },
+  { symbol: "BNB/USDT", price: "338.2", change: "-4.71%", isUp: false, favorite: true, data: generateSparklineData(false) },
+  { symbol: "XRP/USDT", price: "0.62", change: "+1.23%", isUp: true, favorite: false, data: generateSparklineData(true) },
+  { symbol: "ADA/USDT", price: "0.45", change: "+0.89%", isUp: true, favorite: false, data: generateSparklineData(true) },
+  { symbol: "DOGE/USDT", price: "0.12", change: "-2.15%", isUp: false, favorite: false, data: generateSparklineData(false) },
 ];
 
 const categories = ["Favorites", "New", "Perpetual", "Spot"];
@@ -82,7 +94,10 @@ export default function Market() {
 
         {/* Market List */}
         <div className="space-y-3">
-          <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-4">Top Assets</h2>
+          <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 px-4">
+            <span>Asset</span>
+            <span className="text-right">Price / 24h</span>
+          </div>
           
           <AnimatePresence mode="popLayout">
             {marketData.map((item, i) => (
@@ -93,11 +108,12 @@ export default function Market() {
                   transition={{ delay: i * 0.05 } as any}
                   whileHover={{ scale: 1.02, backgroundColor: "rgba(var(--primary), 0.05)" }}
                   whileTap={{ scale: 0.98 }}
-                  className="flex items-center justify-between p-4 rounded-2xl bg-card/40 border border-border/50 backdrop-blur-sm hover:border-primary/30 transition-all cursor-pointer group mb-3 shadow-sm hover:shadow-md"
+                  className="grid grid-cols-12 items-center p-4 rounded-2xl bg-card/40 border border-border/50 backdrop-blur-sm hover:border-primary/30 transition-all cursor-pointer group mb-3 shadow-sm hover:shadow-md"
                 >
-                  <div className="flex items-center gap-4">
+                  {/* Asset Info */}
+                  <div className="col-span-4 flex items-center gap-3">
                     <div className="relative">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-3/20 flex items-center justify-center text-xs font-bold">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-3/20 flex items-center justify-center text-xs font-bold shadow-inner border border-white/5">
                         {item.symbol.split('/')[0][0]}
                       </div>
                       {item.favorite && (
@@ -107,14 +123,37 @@ export default function Market() {
                       )}
                     </div>
                     <div>
-                      <h3 className="font-bold text-sm">{item.symbol}</h3>
-                      <p className="text-xs text-muted-foreground font-mono mt-0.5">Vol 2.4B</p>
+                      <h3 className="font-bold text-sm">{item.symbol.split('/')[0]}</h3>
+                      <p className="text-[10px] text-muted-foreground font-mono mt-0.5">/USDT</p>
                     </div>
                   </div>
 
-                  <div className="text-right">
+                  {/* Sparkline Chart */}
+                  <div className="col-span-4 h-8 px-2">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={item.data}>
+                        <defs>
+                          <linearGradient id={`gradient-${i}`} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor={item.isUp ? "#22c55e" : "#ef4444"} stopOpacity={0.3}/>
+                            <stop offset="95%" stopColor={item.isUp ? "#22c55e" : "#ef4444"} stopOpacity={0}/>
+                          </linearGradient>
+                        </defs>
+                        <Area 
+                          type="monotone" 
+                          dataKey="value" 
+                          stroke={item.isUp ? "#22c55e" : "#ef4444"} 
+                          strokeWidth={1.5}
+                          fill={`url(#gradient-${i})`}
+                          fillOpacity={1}
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+
+                  {/* Price Info */}
+                  <div className="col-span-4 text-right">
                     <div className="font-mono font-bold text-sm mb-1">{item.price}</div>
-                    <div className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold ${
+                    <div className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
                       item.isUp 
                         ? "bg-green-500/10 text-green-500" 
                         : "bg-red-500/10 text-red-500"
