@@ -2,9 +2,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useTheme } from "@/contexts/ThemeContext";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Search, Star, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowLeft, Copy, Eye, EyeOff, Search, Star, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { useState } from "react";
-import { Area, AreaChart, ResponsiveContainer, YAxis } from "recharts";
+import { Area, AreaChart, ResponsiveContainer } from "recharts";
 import { Link } from "wouter";
 
 // Generate random sparkline data
@@ -35,6 +35,7 @@ const categories = ["Favorites", "New", "Perpetual", "Spot"];
 export default function Market() {
   const { theme } = useTheme();
   const [activeCategory, setActiveCategory] = useState("Favorites");
+  const [showBalance, setShowBalance] = useState(true);
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 relative overflow-hidden font-sans transition-colors duration-500">
@@ -48,16 +49,65 @@ export default function Market() {
       </div>
 
       <div className="relative z-10 container max-w-md mx-auto px-4 pt-6">
-        {/* Header */}
+        {/* Header with Wallet Address */}
         <header className="flex items-center justify-between mb-6">
           <Link href="/">
             <Button variant="ghost" size="icon" className="rounded-full hover:bg-accent/50">
               <ArrowLeft className="w-6 h-6" />
             </Button>
           </Link>
-          <h1 className="text-lg font-bold tracking-wide">Market</h1>
+          
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-card/50 border border-border/50 backdrop-blur-sm cursor-pointer hover:bg-card/80 transition-colors">
+            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+            <span className="text-xs font-mono font-medium text-muted-foreground">0x12...34</span>
+            <Copy className="w-3 h-3 text-muted-foreground/50" />
+          </div>
+
           <div className="w-10" /> {/* Spacer */}
         </header>
+
+        {/* Personal Asset Overview */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8 p-6 rounded-3xl bg-gradient-to-br from-card/80 to-card/40 border border-white/10 backdrop-blur-xl shadow-xl relative overflow-hidden group"
+        >
+          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/30 transition-colors duration-500" />
+          
+          <div className="relative z-10">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium uppercase tracking-wider">
+                <Wallet className="w-3.5 h-3.5" />
+                Total Balance
+              </div>
+              <button onClick={() => setShowBalance(!showBalance)} className="text-muted-foreground hover:text-foreground transition-colors">
+                {showBalance ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              </button>
+            </div>
+            
+            <div className="flex items-baseline gap-2 mb-4">
+              <h2 className="text-3xl font-bold font-mono tracking-tight">
+                {showBalance ? "$128,450.00" : "*******"}
+              </h2>
+              {showBalance && (
+                <span className="text-sm font-bold text-green-500 bg-green-500/10 px-1.5 py-0.5 rounded-md">
+                  +2.5%
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-background/30 rounded-xl p-3 border border-white/5">
+                <div className="text-[10px] text-muted-foreground mb-1">Spot</div>
+                <div className="font-mono font-bold text-sm">{showBalance ? "$45,230.00" : "****"}</div>
+              </div>
+              <div className="bg-background/30 rounded-xl p-3 border border-white/5">
+                <div className="text-[10px] text-muted-foreground mb-1">Futures</div>
+                <div className="font-mono font-bold text-sm">{showBalance ? "$83,220.00" : "****"}</div>
+              </div>
+            </div>
+          </div>
+        </motion.div>
 
         {/* Search Bar */}
         <div className="relative mb-6 group">

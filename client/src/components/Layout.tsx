@@ -1,5 +1,5 @@
 import { useLocation } from "wouter";
-import { Home, BarChart2, ArrowRightLeft, User } from "lucide-react";
+import { Home, BarChart2, Compass, User } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -8,7 +8,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const navItems = [
     { icon: Home, label: "Home", path: "/" },
     { icon: BarChart2, label: "Market", path: "/market" },
-    { icon: ArrowRightLeft, label: "Swap", path: "/swap" },
+    { icon: Compass, label: "Discover", path: "/discover" },
     { icon: User, label: "Profile", path: "/profile" }, // Placeholder for now
   ];
 

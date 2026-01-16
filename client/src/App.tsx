@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Market from "./pages/Market";
 import Swap from "./pages/Swap";
+import Discover from "./pages/Discover";
 import Layout from "@/components/Layout";
 
 
@@ -17,6 +18,7 @@ function Router() {
         <Route path={"/"} component={Home} />
         <Route path={"/market"} component={Market} />
         <Route path={"/swap"} component={Swap} />
+        <Route path={"/discover"} component={Discover} />
         <Route path={"/404"} component={NotFound} />
         {/* Final fallback route */}
         <Route component={NotFound} />
