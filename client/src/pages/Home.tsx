@@ -196,7 +196,7 @@ export default function Home() {
                   { icon: Zap, label: "Flash", link: "/market" },
                   { icon: Wallet, label: "Receive" }
                 ].map((action, i) => (
-                  <Link href={action.link || "#"} key={i}>
+                  <Link href={action.link || "#"} key={i} className="block relative z-20">
                     <motion.div 
                       whileHover={{ y: -5 }}
                       whileTap={{ scale: 0.95 }}
