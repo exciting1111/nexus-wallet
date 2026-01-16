@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { Link } from "wouter";
 import { 
   ArrowRightLeft, 
   ArrowUpRight, 
@@ -192,15 +193,15 @@ export default function Home() {
                 {[
                   { icon: Download, label: "Deposit" },
                   { icon: ArrowRightLeft, label: "Transfer" },
-                  { icon: Zap, label: "Flash" },
+                  { icon: Zap, label: "Flash", link: "/market" },
                   { icon: Wallet, label: "Receive" }
                 ].map((action, i) => (
-                  <motion.div 
-                    key={i} 
-                    whileHover={{ y: -5 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="flex flex-col items-center gap-2 group/btn cursor-pointer"
-                  >
+                  <Link href={action.link || "#"} key={i}>
+                    <motion.div 
+                      whileHover={{ y: -5 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="flex flex-col items-center gap-2 group/btn cursor-pointer"
+                    >
                     <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 dark:bg-white/5 dark:border-white/10 flex items-center justify-center group-hover/btn:bg-white/20 dark:group-hover/btn:bg-primary/20 transition-all duration-300 shadow-lg shadow-black/10 relative overflow-hidden">
                       <motion.div 
                         className="absolute inset-0 bg-white/20"
@@ -211,7 +212,8 @@ export default function Home() {
                       <action.icon className="w-5 h-5 text-white transition-colors relative z-10" />
                     </div>
                     <span className="text-[10px] font-medium text-primary-foreground/80 dark:text-muted-foreground group-hover/btn:text-white transition-colors">{action.label}</span>
-                  </motion.div>
+                    </motion.div>
+                  </Link>
                 ))}
               </div>
             </CardContent>
