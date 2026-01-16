@@ -11,11 +11,13 @@ import Discover from "./pages/Discover";
 import Profile from "./pages/Profile";
 import Onboarding from "./pages/Onboarding";
 import Layout from "@/components/Layout";
-import { useEffect } from "react";
+import SplashScreen from "@/components/SplashScreen";
+import { useEffect, useState } from "react";
 
 
 function Router() {
   const [location, setLocation] = useLocation();
+  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
     const hasOnboarded = localStorage.getItem("nexus_onboarded");
@@ -23,6 +25,10 @@ function Router() {
       setLocation("/onboarding");
     }
   }, [location, setLocation]);
+
+  if (showSplash) {
+    return <SplashScreen onComplete={() => setShowSplash(false)} />;
+  }
 
   if (location === "/onboarding") {
     return <Onboarding />;
