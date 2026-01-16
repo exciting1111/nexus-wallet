@@ -8,6 +8,7 @@ import Home from "./pages/Home";
 import Market from "./pages/Market";
 import Swap from "./pages/Swap";
 import Discover from "./pages/Discover";
+import Profile from "./pages/Profile";
 import Layout from "@/components/Layout";
 
 
@@ -19,6 +20,7 @@ function Router() {
         <Route path={"/market"} component={Market} />
         <Route path={"/swap"} component={Swap} />
         <Route path={"/discover"} component={Discover} />
+        <Route path={"/profile"} component={Profile} />
         <Route path={"/404"} component={NotFound} />
         {/* Final fallback route */}
         <Route component={NotFound} />
